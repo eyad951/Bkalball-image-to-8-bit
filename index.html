@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>8‑bit Dither Lab</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b0c10;
+      --fg: #e5e7eb;
+      --muted: #9aa0a6;
+      --accent: #22d3ee;
+      --card: #111827;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: var(--bg); color: var(--fg); }
+    header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: center; }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: 0.3px; }
+    main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; }
+    aside { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: grid; gap: 14px; }
+    fieldset { border: 1px dashed var(--border); border-radius: 8px; padding: 12px; }
+    legend { color: var(--muted); padding: 0 6px; }
+    label { display: grid; gap: 6px; font-size: 14px; }
+    select, input[type="file"], button { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--fg); }
+    button.primary { background: var(--accent); color: #001018; border-color: transparent; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .canvases { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .canvas-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .canvas-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .palette-preview { display: flex; gap: 2px; margin-top: 6px; }
+    .chip { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); }
+    .hidden { display: none; }
+    footer { padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>8‑bit Dither Lab</h1>
+  </header>
+  <main>
+    <aside>
+      <fieldset>
+        <legend>Source image</legend>
+        <label>
+          <span>Upload image</span>
+          <input id="fileInput" type="file" accept="image/*" />
+        </label>
+        <div class="row">
+          <label>
+            <span>Max width (px)</span>
+            <input id="maxWidth" type="number" min="32" max="4096" value="640" />
+          </label>
+          <label>
+            <span>Max height (px)</span>
+            <input id="maxHeight" type="number" min="32" max="4096" value="480" />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Palette & dither</legend>
+        <label>
+          <span>Palette preset</span>
+          <select id="paletteSelect"></select>
+        </label>
+        <div id="palettePreview" class="palette-preview" aria-label="palette preview"></div>
+        <label>
+          <span>Dither</span>
+          <select id="ditherSelect">
+            <option value="none">None</option>
+            <option value="floyd">Floyd–Steinberg</option>
+            <option value="ordered4">Ordered 4×4</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>
+            <span>Color steps (0=no quantize)</span>
+            <input id="steps" type="number" min="0" max="32" value="0" />
+          </label>
+          <label>
+            <span>Gamma</span>
+            <input id="gamma" type="number" step="0.1" min="0.1" max="3.0" value="2.2" />
+          </label>
+        </div>
+      </fieldset>
+
+      <button id="downloadBtn" class="primary" disabled>Download result</button>
+    </aside>
+
+    <section class="canvases">
+      <div class="canvas-card">
+        <h3>Original</h3>
+        <canvas id="srcCanvas" width="320" height="240"></canvas>
+      </div>
+      <div class="canvas-card">
+        <h3>8‑bit Dithered</h3>
+        <canvas id="dstCanvas" width="320" height="240"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Palettes: NES, SNES (5‑bit RGB), Genesis (3‑3‑3), Game Boy, CGA, C64; Dithers: None, Floyd–Steinberg, Ordered 4×4.
+  </footer>
+
+  <script src="./8bit.js"></script>
+  <script src="./choose.js" type="module"></script>
+</body>
+</html>
